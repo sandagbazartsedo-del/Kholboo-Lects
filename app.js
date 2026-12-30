@@ -64,6 +64,8 @@
         <div class="hero-actions">
           <a class="hero-btn" href="#lectures">Лекцүүдийг үзэх</a>
           <a class="hero-btn" href="#homework">Гэрийн даалгавар</a>
+          <a class="hero-btn" href="#goals">Хичээлийн зорилго</a>
+          <a class="hero-btn" href="#grading">Дүгнэх арга</a>
         </div>
       </header>
       <p class="progress">Нийт ${LECTURES.length} лекц · Та ${done.filter(n => LECTURES.some(l => l.number === n)).length}-ийг давтсан</p>
@@ -303,6 +305,57 @@
     bindHw(renderHomework);
   }
 
+  // ---- Хичээлийн зорилго, дүгнэх арга (агуулга нь syllabus.js-д) ----
+  function infoHead(title) {
+    document.title = `${title} · ${COURSE.title}`;
+    return `
+      <a class="back" href="#">← Бүх лекц</a>
+      <header class="head">
+        <span class="eyebrow">${esc(COURSE.title)}</span>
+        <h1>${esc(title)}</h1>
+      </header>`;
+  }
+  const infoItems = items => `<ol class="info-items">${items.map((x, i) => `
+      <li><span class="num" aria-hidden="true">${i + 1}</span>
+        <div><h4>${esc(x.title)}</h4><p>${esc(x.text)}</p></div></li>`).join("")}</ol>`;
+
+  function renderGoals() {
+    const g = SYLLABUS.goals;
+    app.innerHTML = `${infoHead("Хичээлийн зорилго")}
+      <p class="info-intro">${esc(g.intro)}</p>
+      <section class="section"><h3>Зорилго</h3>${infoItems(g.aims)}</section>
+      <section class="section"><h3>Хичээлийн төгсгөлд та</h3>${infoItems(g.outcomes)}</section>
+      <section class="section info-text"><h3>Хичээлийн тухай</h3>${g.description.map(p => `<p>${esc(p)}</p>`).join("")}</section>
+      <nav class="pager"><span></span><a class="btn" href="#grading">Дүгнэх арга →</a></nav>`;
+  }
+
+  const rubric = r => `<details class="rubric"><summary>${esc(r.title)}</summary>
+      ${r.items.map(c => `<div class="crit"><h4>${esc(c.name)}</h4>
+        <dl>${c.levels.map(([p, t]) => `<div><dt>${esc(p)}</dt><dd>${esc(t)}</dd></div>`).join("")}</dl>
+      </div>`).join("")}</details>`;
+
+  function renderGrading() {
+    const g = SYLLABUS.grading;
+    const total = g.parts.reduce((s, p) => s + p.points, 0);
+    app.innerHTML = `${infoHead("Дүгнэх арга")}
+      <section class="section"><h3>Нийт ${total} оноо</h3>
+        <ul class="parts">${g.parts.map(p => `
+          <li><span class="part-name">${esc(p.name)}</span><span class="part-pts">${p.points}</span>
+            <span class="part-bar" aria-hidden="true"><span style="width:${p.points / total * 100}%"></span></span>
+            <span class="part-note">${esc(p.note)}</span></li>`).join("")}</ul>
+      </section>
+      <section class="section"><h3>Заавал мэдэх босго</h3>
+        <ul class="rules">${g.rules.map(r => `<li><b>${esc(r.big)}</b><span>${esc(r.text)}</span></li>`).join("")}</ul>
+      </section>
+      ${g.sections.map(s => `<section class="section info-text"><h3>${esc(s.title)}</h3>
+        ${s.text.map(p => `<p>${esc(p)}</p>`).join("")}
+        ${s.table ? `<dl class="mini">${s.table.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>` : ""}
+        ${s.after ? `<p>${esc(s.after)}</p>` : ""}
+        ${(s.rubrics || []).map(rubric).join("")}
+      </section>`).join("")}
+      <nav class="pager"><a class="btn" href="#goals">← Хичээлийн зорилго</a><span></span></nav>`;
+  }
+
   function route() {
     if (!/^#lecture-\d+$/.test(location.hash)) { stopReading(); reading = null; }
     if (location.hash === "#lectures") {
@@ -311,6 +364,8 @@
       return;
     }
     if (location.hash === "#homework") { renderHomework(); window.scrollTo(0, 0); return; }
+    if (location.hash === "#goals") { renderGoals(); window.scrollTo(0, 0); return; }
+    if (location.hash === "#grading") { renderGrading(); window.scrollTo(0, 0); return; }
     const m = location.hash.match(/^#lecture-(\d+)$/);
     m ? renderLecture(Number(m[1])) : renderHome();
     window.scrollTo(0, 0);
