@@ -280,3 +280,36 @@ h3 {
 .locked .num { color: #5d6a6f; }
 .vid-icon { color: var(--hero-ink); }
 .section .word-dl { margin-top: 16px; }
+
+
+/* Хичээлийн зорилго, дүгнэх арга */
+.info-intro { margin: 24px auto 8px; max-width: 60ch; text-align: center; color: var(--muted); }
+.info-text { display: grid; gap: 12px; }
+.info-text h3 { margin-bottom: 0; }
+.info-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.info-items li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; }
+.info-items .num { width: 40px; height: 40px; font-size: 14px; }
+.info-items h4, .crit h4 { font: 600 16px/1.4 var(--font-body); margin: 0 0 4px; }
+.parts, .rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.parts li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: baseline; }
+.part-name { font-weight: 600; }
+.part-pts { font-weight: 600; font-size: 20px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.part-bar { grid-column: 1 / -1; height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.part-bar span { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.part-note { grid-column: 1 / -1; font-size: 14px; color: var(--muted); }
+.rules { grid-template-columns: repeat(3, 1fr); }
+.rules li { display: grid; gap: 4px; align-content: start; padding: 16px 18px; border-radius: 12px; background: #fbefe6; color: #7a5238; font-size: 14px; }
+.rules b { font-size: 24px; font-weight: 600; white-space: nowrap; }
+.mini, .crit dl { margin: 0; display: grid; gap: 8px; }
+.mini div, .crit dl div { display: grid; grid-template-columns: 96px 1fr; gap: 12px; }
+.mini dt, .crit dt { font-weight: 600; color: var(--accent); white-space: nowrap; }
+.mini dd, .crit dd { margin: 0; }
+.rubric { background: var(--bg); border-radius: 12px; padding: 0 18px; }
+.rubric summary { padding: 14px 0; font-weight: 600; cursor: pointer; }
+.rubric summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.crit { padding: 14px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.crit h4 { margin-bottom: 8px; }
+@media (max-width: 640px) {
+  .rules { grid-template-columns: 1fr; }
+  .crit dl div { grid-template-columns: 80px 1fr; }
+}
