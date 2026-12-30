@@ -393,3 +393,14 @@ h3 {
 .law dt { font-weight: 600; color: var(--accent); }
 .law dd { margin: 0; }
 .section .law-also { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+
+/* Нээлттэй асуулт, бие даалт */
+.section .oq-note { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+.oq, .topic-group ol { margin: 0; padding-left: 24px; display: grid; gap: 8px; }
+.topic-group h4 { font: 600 16px/1.4 var(--font-body); margin: 8px 0; }
+.sched { width: 100%; border-collapse: collapse; font-size: 15px; }
+.sched caption { text-align: left; font-weight: 600; padding: 8px 0; }
+.sched th, .sched td { text-align: left; padding: 10px 12px 10px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.sched thead th { color: var(--accent); font-weight: 600; }
+.sched tbody th { font-weight: 500; }
+.nowrap { white-space: nowrap; }
