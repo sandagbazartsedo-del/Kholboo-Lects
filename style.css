@@ -10,6 +10,7 @@
   --peach: #e9bfa2;
   --accent: #3f8d78;      /* гүн гаа ногоон */
   --accent-soft: #e4f3ee;
+  --accent-deep: #245c4d;  /* үндсэн товч, жижиг бичиг */
   --signal: #c98a62;      /* тоорын гүн өнгө */
   --font-display: "Manrope", "Segoe UI", system-ui, sans-serif;
   --font-body: "Manrope", "Segoe UI", system-ui, sans-serif;
@@ -91,8 +92,8 @@ h3 {
 .hero-btn:hover { background: rgba(255,255,255,.25); }
 
 /* Лекцийн жагсаалт */
-.progress { margin: 32px 0 8px; font: 13px var(--font-mono); color: var(--muted); text-align: center; }
-.list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+.progress { margin: 32px 0 8px; font: 500 14px var(--font-body); color: var(--muted); text-align: center; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .list li { position: relative; }
 .item {
   display: grid; grid-template-columns: 48px 1fr auto; gap: 18px; align-items: center;
@@ -112,10 +113,56 @@ h3 {
 .item-title { font-weight: 600; display: block; }
 .item-date { font: 13px var(--font-mono); color: var(--muted); }
 .badge {
-  font: 500 13px var(--font-body); color: var(--accent); white-space: nowrap;
+  font: 600 13px var(--font-body); color: var(--accent-deep); white-space: nowrap;
   padding: 5px 14px; border: 1px solid var(--line); border-radius: 999px;
 }
 .done .badge { background: var(--accent-soft); border-color: transparent; }
+.ico { flex: none; vertical-align: -2px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tag {
+  font-size: 12.5px; line-height: 1.5; padding: 1px 10px; border-radius: 999px;
+  background: #eef2f3; color: #46545b;
+}
+.tag.ok { background: var(--accent-soft); color: var(--accent-deep); }
+
+/* Ахиц ба дараагийн лекц */
+.start { display: grid; gap: 16px; padding: 20px 24px 24px; }
+.course-progress { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: baseline; }
+.cp-text { font-weight: 600; }
+.cp-total { font-size: 14px; color: #46545b; }
+.cp-track { grid-column: 1 / -1; height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.cp-track span { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.next-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px 24px;
+  padding: 20px 22px; border-radius: 12px; text-decoration: none; color: var(--ink);
+  background: var(--accent-soft);
+}
+.next-text { display: grid; gap: 4px; min-width: 0; }
+.next-meta { font-size: 14px; font-weight: 500; color: var(--accent-deep); }
+.next-title { font: 600 clamp(19px, 2.6vw, 23px)/1.3 var(--font-display); text-wrap: balance; }
+.next-card .next-go.primary { flex: none; padding: 12px 26px; font-size: 16px; font-weight: 600; background: var(--accent-deep); border-color: var(--accent-deep); }
+.next-card:hover .next-go.primary { background: var(--hero-ink); }
+.all-done p { margin-top: 4px; }
+
+/* Модулиуд */
+.modules { display: grid; gap: 10px; margin-top: 22px; scroll-margin-top: 12px; }
+.module > summary {
+  display: flex; align-items: center; gap: 14px; padding: 14px 20px;
+  border-radius: 14px; background: #e3ebe9; cursor: pointer; list-style: none;
+}
+.module > summary::-webkit-details-marker { display: none; }
+.module > summary::after {
+  content: ""; flex: none; width: 9px; height: 9px; margin: -4px 4px 0;
+  border: solid var(--accent-deep); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.module[open] > summary::after { transform: rotate(225deg); margin-top: 4px; }
+.module > summary:hover { background: #d8e4e1; }
+.module > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.mod-text { flex: 1; min-width: 0; }
+.mod-title { display: block; font-weight: 600; font-size: 17px; line-height: 1.4; }
+.mod-meta, .mod-count { font-size: 14px; color: #46545b; }
+.mod-count { white-space: nowrap; }
+.module .list { padding: 10px 0 8px; }
 
 /* Лекцийн хуудас */
 .back { display: inline-block; margin-bottom: 14px; font-size: 14px; text-decoration: none; }
@@ -165,6 +212,21 @@ h3 {
 /* Гэрийн даалгавар */
 .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 18px; }
 .hero-actions .hero-btn { margin-top: 0; }
+.hero-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; font-size: 14px; font-weight: 500; }
+.hero-links a { color: var(--hero-ink); text-underline-offset: 3px; }
+.home-head { gap: 8px; padding-block: 28px 24px; }
+.home-head h1 { font-size: clamp(28px, 4.6vw, 42px); line-height: 1.12; }
+.home-head .hero-actions { margin-top: 8px; }
+@media (min-width: 641px) { .home-head.has-photo { padding-inline: 140px; } }
+@media (max-width: 640px) {
+  .home-head.has-photo { padding: 18px 16px 20px; }
+  .home-head.has-photo .eyebrow { justify-self: start; text-align: left; min-height: 72px; margin-right: 84px; }
+  .home-head .hero-actions { gap: 8px; }
+  .home-head .hero-btn { padding: 10px 14px; font-size: 13.5px; }
+  .start { padding: 16px; }
+  .next-card { flex-direction: column; align-items: stretch; padding: 16px; }
+  .next-go { justify-content: center; }
+}
 .hw-list { display: grid; gap: 0; }
 .hw-section, .hw-card { display: grid; gap: 14px; justify-items: start; }
 .hw-section h3 { margin-bottom: 0; }
@@ -213,9 +275,12 @@ h3 {
 @media (max-width: 480px) { .vid-desc { margin-left: 0 !important; } }
 
 /* Лекцийн түгжээ ба унших явц */
-.locked .item { opacity: .62; }
-.locked .num { background: #c9d1d4; }
-.locked .badge { color: var(--muted); }
+.locked .num { background: #dbe1e3; }
+.locked .item-title { font-weight: 500; }
+.locked .badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0;
+  color: #46545b; white-space: normal; max-width: 250px;
+}
 .hw-card.locked { border-left-color: var(--line); }
 .locked-note { display: grid; gap: 12px; justify-items: start; }
 .locked-note h3 { margin: 0; }
@@ -275,9 +340,11 @@ h3 {
   background: rgba(255,255,255,.35); font-weight: 600;
 }
 .hero-btn:hover { background: rgba(255,255,255,.6); }
+.hero-btn.main { background: var(--accent-deep); border-color: var(--accent-deep); color: #fff; }
+.hero-btn.main:hover { background: var(--hero-ink); }
 .num { color: var(--hero-ink); font-weight: 600; }
 .done .num { color: #fff; }
-.locked .num { color: #5d6a6f; }
+.locked .num { color: #46545b; }
 .vid-icon { color: var(--hero-ink); }
 .section .word-dl { margin-top: 16px; }
 

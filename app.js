@@ -22,6 +22,11 @@
     return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   }
   const pad = n => String(n).padStart(2, "0");
+  // Тооны ард залгах нөхцөл: 01-ийг, 02-ыг, 06-г ... ; 16-аас, 17-оос ...
+  const acc = n => n % 10 ? ["", "ийг", "ыг", "ыг", "ийг", "ыг", "г", "г", "ыг", "ийг"][n % 10] : n === 10 ? "ыг" : "ийг";
+  const abl = n => n % 10 ? ["", "ээс", "оос", "аас", "өөс", "аас", "аас", "оос", "аас", "өөс"][n % 10] : n === 20 ? "оос" : "аас";
+  const gen = n => n % 10 ? ["", "ийн", "ын", "ын", "ийн", "ын", "гийн", "гийн", "ын", "ийн"][n % 10] : n === 10 ? "ын" : "ийн";
+  const LOCK = `<svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>`;
 
   // ---- Лекцийн түгжээ ----
   // Лекц 1 үргэлж нээлттэй. Дараагийн лекц нь өмнөх лекцээ бүрэн уншиж
@@ -44,6 +49,11 @@
     const words = text.split(/\s+/).filter(Boolean).length;
     return Math.min(600, Math.max(60, Math.round(words / WPM * 60)));
   }
+  // Нүүрэнд харуулах ойролцоо хугацаа (минут): асуултын хариултыг оруулж тооцно
+  function readMins(l) {
+    const words = (l.questions || []).map(q => q.a).join(" ").split(/\s+/).filter(Boolean).length;
+    return Math.ceil((minReadSecs(l) + words / WPM * 60) / 60);
+  }
   // Одоо уншиж буй лекцийн явц (хуудсаа шинэчлэхэд эхнээс нь тоолно)
   let reading = null, timer = null, observer = null;
   function stopReading() {
@@ -52,37 +62,96 @@
   }
   const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-  function renderHome() {
-    const done = getDone();
-    document.title = COURSE.title;
-    app.innerHTML = `
-      <header class="head${COURSE.teacherPhoto ? " has-photo" : ""}">
-        ${COURSE.teacherPhoto ? `<img class="teacher-photo" src="${esc(COURSE.teacherPhoto)}" alt="${esc(COURSE.teacher)}" width="160" height="160">` : ""}
-        <span class="eyebrow">${esc(COURSE.school)}</span>
-        <h1>${esc(COURSE.title)}</h1>
-        <span class="meta">${esc(COURSE.teacher)}</span>
-        <div class="hero-actions">
-          <a class="hero-btn" href="#lectures">Лекцүүдийг үзэх</a>
-          <a class="hero-btn" href="#homework">Гэрийн даалгавар</a>
-          <a class="hero-btn" href="#goals">Хичээлийн зорилго</a>
-          <a class="hero-btn" href="#grading">Дүгнэх арга</a>
-        </div>
-      </header>
-      <p class="progress">Нийт ${LECTURES.length} лекц · Та ${done.filter(n => LECTURES.some(l => l.number === n)).length}-ийг давтсан</p>
-      <ol class="list" id="lectures">
-        ${LECTURES.map((l, i) => `
-          <li class="${done.includes(l.number) ? "done" : ""} ${isOpen(i) ? "" : "locked"}">
+  // Дараагийн хийх зүйл: уншаагүй эсвэл даалгавар нь үлдсэн анхны лекц
+  function nextCard(l) {
+    if (!l) return `<div class="next-card all-done"><div>
+        <h2>Та бүх лекцийг үзэж дууслаа</h2>
+        <p>Доорх жагсаалтаас аль ч лекцээ дахин давтаарай.</p></div></div>`;
+    const hwLeft = isRead(l.number);
+    return `<a class="next-card" href="#${hwLeft ? "homework" : "lecture"}-${l.number}">
+        <span class="next-text">
+          <span class="next-meta">Лекц ${pad(l.number)} · ${hwLeft ? "Гэрийн даалгавар үлдсэн" : `ойролцоогоор ${readMins(l)} мин`}</span>
+          <span class="next-title">${esc(l.title)}</span>
+        </span>
+        <span class="btn primary next-go">${hwLeft ? "Даалгавраа хийх" : "Эхлэх"} →</span>
+      </a>`;
+  }
+
+  function lectureRow(l, i) {
+    const read = isRead(l.number), open = isOpen(i), prev = LECTURES[i - 1];
+    const hwDone = getHw().includes(l.number), qs = l.questions?.length;
+    const why = !open && (isRead(prev.number)
+      ? `${pad(prev.number)}-${gen(prev.number)} даалгаврыг хийвэл нээгдэнэ`
+      : `${pad(prev.number)}-${acc(prev.number)} дуусгавал нээгдэнэ`);
+    return `
+          <li class="${read ? "done" : ""} ${open ? "" : "locked"}">
             <a class="item" href="#lecture-${l.number}">
               <span class="num">${pad(l.number)}</span>
               <span class="item-body">
                 <span class="item-title">${esc(l.title)}</span>
                 ${l.date ? `<span class="item-date">${esc(l.date)}</span>` : ""}
+                <span class="tags">
+                  ${hasHw(l) ? `<span class="tag ${hwDone ? "ok" : ""}">${hwDone ? "✓ " : ""}Гэрийн даалгавар</span>` : ""}
+                  ${qs ? `<span class="tag">Сорил · ${qs} асуулт</span>` : ""}
+                </span>
               </span>
-              <span class="badge">${!isOpen(i) ? "🔒 Түгжээтэй" : done.includes(l.number) ? "✓ Давтсан" : "Давтах →"}</span>
+              <span class="badge">${!open ? `${LOCK}<span>${why}</span>` : read ? "✓ Давтах" : "Эхлэх →"}</span>
             </a>
-          </li>`).join("")}
-      </ol>
-      <p class="foot">Лекц бүрийн дараа энд орж товч агуулга, гол санаа, асуултаар давтаарай.${lockOn() ? " Лекцээ бүрэн уншиж, гэрийн даалгавраа илгээсний дараа дараагийн лекц нээгдэнэ." : ""}</p>`;
+          </li>`;
+  }
+
+  // Лекцүүдийг COURSE.modules-ийн дагуу бүлэглэнэ. Модуль нь from дугаараас
+  // эхэлж, дараагийн модуль хүртэл үргэлжилнэ.
+  function moduleList(next) {
+    const mods = COURSE.modules?.length ? COURSE.modules : [{ title: "Бүх лекц", from: 1 }];
+    return mods.map((m, k) => {
+      const end = mods[k + 1]?.from ?? Infinity;
+      const ls = LECTURES.filter(l => (k === 0 || l.number >= m.from) && l.number < end);
+      if (!ls.length) return "";
+      const read = ls.filter(l => isRead(l.number)).length;
+      const range = ls.length > 1 ? `${pad(ls[0].number)}–${pad(ls[ls.length - 1].number)}` : pad(ls[0].number);
+      return `
+        <details class="module" ${ls.includes(next) ? "open" : ""}>
+          <summary>
+            <span class="mod-text"><span class="mod-title">${esc(m.title)}</span>
+              <span class="mod-meta">Лекц ${range}</span></span>
+            <span class="mod-count">${read === ls.length ? "✓ " : ""}${read}/${ls.length} үзсэн</span>
+          </summary>
+          <ol class="list">${ls.map(l => lectureRow(l, LECTURES.indexOf(l))).join("")}</ol>
+        </details>`;
+    }).join("");
+  }
+
+  function renderHome() {
+    const total = LECTURES.length;
+    const read = LECTURES.filter(l => isRead(l.number)).length;
+    const next = LECTURES.find(l => !isRead(l.number) || !hwOk(l));
+    document.title = COURSE.title;
+    app.innerHTML = `
+      <header class="head home-head${COURSE.teacherPhoto ? " has-photo" : ""}">
+        ${COURSE.teacherPhoto ? `<img class="teacher-photo" src="${esc(COURSE.teacherPhoto)}" alt="${esc(COURSE.teacher)}" width="160" height="160">` : ""}
+        <span class="eyebrow">${esc(COURSE.school)}</span>
+        <h1>${esc(COURSE.title)}</h1>
+        <span class="meta">${esc(COURSE.teacher)}</span>
+        <div class="hero-actions">
+          <a class="hero-btn main" href="#lectures">Лекцүүдийг үзэх</a>
+          <a class="hero-btn" href="#homework">Гэрийн даалгавар</a>
+        </div>
+        <div class="hero-links">
+          <a href="#goals">Хичээлийн зорилго</a>
+          <a href="#grading">Дүгнэх арга</a>
+        </div>
+      </header>
+      <section class="section start" aria-label="Таны ахиц">
+        <div class="course-progress">
+          <span class="cp-text">${read ? `${total}-${abl(total)} ${read} лекц үзсэн` : "Эхний лекцээ эхлүүлээрэй"}</span>
+          ${read ? "" : `<span class="cp-total">Нийт ${total} лекц</span>`}
+          <span class="cp-track" aria-hidden="true"><span style="width:${read / total * 100}%"></span></span>
+        </div>
+        ${nextCard(next)}
+      </section>
+      <div class="modules" id="lectures">${moduleList(next)}</div>
+      <p class="foot">Лекц бүрийн дараа энд орж товч агуулга, гол санаа, асуултаар давтаарай.${lockOn() ? ` Лекцээ бүрэн уншиж, гэрийн даалгавраа ${COURSE.homeworkForm ? "илгээсний" : "хийж тэмдэглэсний"} дараа дараагийн лекц нээгдэнэ.` : ""}</p>`;
   }
 
   function renderLecture(n) {
@@ -163,7 +232,7 @@
         ${prev ? `<a class="btn" href="#lecture-${prev.number}">← Лекц ${prev.number}</a>` : "<span></span>"}
         ${next ? (nextOpen
           ? `<a class="btn" href="#lecture-${next.number}">Лекц ${next.number} →</a>`
-          : `<span class="btn is-locked" title="${esc(lockReason(l))}">🔒 Лекц ${next.number}</span>`) : ""}
+          : `<span class="btn is-locked" title="${esc(lockReason(l))}">${LOCK} Лекц ${next.number}</span>`) : ""}
       </nav>
       ${lockOn() && !done ? `<div class="read-bar" id="read-bar" role="status"></div>` : ""}`;
 
@@ -216,8 +285,8 @@
 
   function lockReason(l) {
     const parts = [];
-    if (!isRead(l.number)) parts.push(`Лекц ${l.number}-ийг бүрэн уншиж «Давтаж дууслаа» дарах`);
-    if (!hwOk(l)) parts.push(`Лекц ${l.number}-ийн гэрийн даалгаврыг ${COURSE.homeworkForm ? "зургаар илгээх" : "хийж тэмдэглэх"}`);
+    if (!isRead(l.number)) parts.push(`Лекц ${l.number}-${acc(l.number)} бүрэн уншиж «Давтаж дууслаа» дарах`);
+    if (!hwOk(l)) parts.push(`Лекц ${l.number}-${gen(l.number)} гэрийн даалгаврыг ${COURSE.homeworkForm ? "зургаар илгээх" : "хийж тэмдэглэх"}`);
     return parts.join(", ");
   }
   function renderLocked(l, prev) {
@@ -225,8 +294,8 @@
     let p = prev;
     while (LECTURES.indexOf(p) > 0 && !isOpen(LECTURES.indexOf(p))) p = LECTURES[LECTURES.indexOf(p) - 1];
     const steps = [];
-    if (!isRead(p.number)) steps.push(`<li>Лекц ${p.number}-ийг бүрэн уншиж, «Давтаж дууслаа» товчийг дарах</li>`);
-    if (!hwOk(p)) steps.push(`<li>Лекц ${p.number}-ийн гэрийн даалгаврыг ${COURSE.homeworkForm ? "хийж, зургаар илгээх" : "хийж дуусгаад тэмдэглэх"}</li>`);
+    if (!isRead(p.number)) steps.push(`<li>Лекц ${p.number}-${acc(p.number)} бүрэн уншиж, «Давтаж дууслаа» товчийг дарах</li>`);
+    if (!hwOk(p)) steps.push(`<li>Лекц ${p.number}-${gen(p.number)} гэрийн даалгаврыг ${COURSE.homeworkForm ? "хийж, зургаар илгээх" : "хийж дуусгаад тэмдэглэх"}</li>`);
     app.innerHTML = `
       <a class="back" href="#">← Бүх лекц</a>
       <header class="head">
@@ -234,7 +303,7 @@
         <h1>${esc(l.title)}</h1>
       </header>
       <section class="section locked-note">
-        <h3>🔒 Энэ лекц одоогоор түгжээтэй</h3>
+        <h3>${LOCK} Энэ лекц одоогоор түгжээтэй</h3>
         <p>Нээхийн тулд:</p>
         <ol>${steps.join("")}</ol>
         <a class="btn primary" href="#lecture-${p.number}">Лекц ${p.number} руу очих</a>
@@ -292,13 +361,13 @@
         <span class="eyebrow">${esc(COURSE.title)}</span>
         <h1>Гэрийн даалгавар</h1>
       </header>
-      <p class="progress">Нийт ${items.length} даалгавар · Та ${done}-ийг хийсэн</p>
+      <p class="progress">Нийт ${items.length} даалгавар · ${done}-${done ? acc(done) : "ийг"} хийсэн</p>
       ${items.length ? `<div class="hw-list">${items.map(l => {
         const open = isOpen(LECTURES.indexOf(l));
         return `
-        <article class="section hw-card ${getHw().includes(l.number) ? "done" : ""} ${open ? "" : "locked"}">
+        <article id="homework-${l.number}" class="section hw-card ${getHw().includes(l.number) ? "done" : ""} ${open ? "" : "locked"}">
           <a class="hw-lec" href="#lecture-${l.number}"><span class="num">${pad(l.number)}</span><span>Лекц ${l.number} · ${esc(l.title)}</span></a>
-          ${open ? hwBody(l) : `<p class="empty">🔒 Лекц нээгдсэний дараа энэ даалгавар харагдана.</p>`}
+          ${open ? hwBody(l) : `<p class="empty">${LOCK} Лекц нээгдсэний дараа энэ даалгавар харагдана.</p>`}
         </article>`;
       }).join("")}</div>` : `<p class="empty foot">Гэрийн даалгавар удахгүй нэмэгдэнэ.</p>`}
       <p class="foot">Даалгавраа ${COURSE.homeworkForm ? "зургаар илгээгээд «Илгээсэн»" : "хийж дуусаад «Хийж дууссан»"} товчийг дарж тэмдэглээрэй. Тэмдэглэл зөвхөн таны төхөөрөмж дээр хадгалагдана.</p>`;
@@ -363,7 +432,11 @@
       document.getElementById("lectures").scrollIntoView({ behavior: "smooth" });
       return;
     }
-    if (location.hash === "#homework") { renderHomework(); window.scrollTo(0, 0); return; }
+    if (/^#homework(-\d+)?$/.test(location.hash)) {
+      renderHomework(); window.scrollTo(0, 0);
+      document.getElementById(location.hash.slice(1))?.scrollIntoView();
+      return;
+    }
     if (location.hash === "#goals") { renderGoals(); window.scrollTo(0, 0); return; }
     if (location.hash === "#grading") { renderGrading(); window.scrollTo(0, 0); return; }
     const m = location.hash.match(/^#lecture-(\d+)$/);
