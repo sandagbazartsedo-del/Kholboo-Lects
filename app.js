@@ -119,6 +119,16 @@
         <dl class="terms">${l.terms.map(t => `<div><dt>${esc(t.term)}</dt><dd>${esc(t.meaning)}</dd></div>`).join("")}</dl>
       </section>` : ""}
 
+      ${l.legal?.length ? `<section class="section"><h3>Хууль эрх зүйн үндэс</h3>
+        <p class="law-note">Заалтуудыг хураангуйлав. Хуулийн нэр дээр дарж нээнэ үү. Албан ёсны бүрэн эх: <a href="https://legalinfo.mn" target="_blank" rel="noopener">legalinfo.mn</a></p>
+        ${l.legal.map((g, k) => `<details class="law"${k ? "" : " open"}>
+          <summary>${esc(g.law)}<span class="law-count">${(g.items || []).length + (g.also || []).length} заалт</span></summary>
+          <dl>${(g.items || []).map(x => `<div><dt>${esc(x.n)}</dt><dd>${esc(x.t)}</dd></div>`).join("")}</dl>
+          ${g.note ? `<p class="law-also">${esc(g.note)}</p>` : ""}
+          ${g.also?.length ? `<p class="law-also">${g.items?.length ? "Мөн холбогдох" : "Холбогдох"} заалт: ${esc(g.also.join(", "))}</p>` : ""}
+        </details>`).join("")}
+      </section>` : ""}
+
       ${hasHw(l) ? `<section class="section hw-section"><h3>Гэрийн даалгавар</h3>${hwBody(l)}
         <a class="hw-all" href="#homework">Бүх гэрийн даалгавар →</a>
       </section>` : ""}
