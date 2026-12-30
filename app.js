@@ -124,6 +124,7 @@
         ${l.legal.map((g, k) => `<details class="law"${k ? "" : " open"}>
           <summary>${esc(g.law)}<span class="law-count">${(g.items || []).length + (g.also || []).length} заалт</span></summary>
           <dl>${(g.items || []).map(x => `<div><dt>${esc(x.n)}</dt><dd>${esc(x.t)}</dd></div>`).join("")}</dl>
+          ${g.note ? `<p class="law-also">${esc(g.note)}</p>` : ""}
           ${g.also?.length ? `<p class="law-also">${g.items?.length ? "Мөн холбогдох" : "Холбогдох"} заалт: ${esc(g.also.join(", "))}</p>` : ""}
         </details>`).join("")}
       </section>` : ""}
