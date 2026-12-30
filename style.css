@@ -279,3 +279,4 @@ h3 {
 .done .num { color: #fff; }
 .locked .num { color: #5d6a6f; }
 .vid-icon { color: var(--hero-ink); }
+.section .word-dl { margin-top: 16px; }

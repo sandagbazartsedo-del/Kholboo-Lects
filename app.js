@@ -105,7 +105,9 @@
         <h1>${esc(l.title)}</h1>
       </header>
 
-      <section class="section"><h3>Товч агуулга</h3><p>${esc(l.summary)}</p></section>
+      <section class="section"><h3>Товч агуулга</h3><p>${esc(l.summary)}</p>
+        ${l.word ? `<p class="word-dl"><a class="btn primary" href="${esc(l.word)}" download>Лекцийг Word-оор татах</a></p>` : ""}
+      </section>
 
       <section class="section"><h3>Гол санаанууд</h3>
         ${l.keyPoints?.length ? `<ul class="points">${l.keyPoints.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : `<p class="empty">Удахгүй нэмэгдэнэ.</p>`}
