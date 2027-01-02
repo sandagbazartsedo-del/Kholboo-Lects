@@ -58,6 +58,7 @@ const VIEWS = {
       <div class="body">${a.body.map(p => p.startsWith("## ") ? `<h2>${esc(p.slice(3))}</h2>` : `<p>${esc(p)}</p>`).join("")}</div>
       <div class="take" id="end"><small>Санах гол санаа</small>${esc(a.take)}</div>
       ${t.length ? `<h2 class="sec">Холбогдох нэр томьёо</h2>${t.map(term).join("")}` : ""}
+      ${a.src ? `<h2 class="sec">Эх сурвалж</h2><ul class="src">${a.src.map(([n, u]) => `<li><a href="${esc(u)}">${esc(n)}</a></li>`).join("")}</ul>` : ""}
       <p class="src">Энэ нийтлэл «Холбоо, дохиолол, техникийн хэрэглээ» хичээлийн ${a.lec}-р лекцэд үндэслэв. <a href="${SITE}">Хичээлийн сайт</a></p>
       <h2 class="sec">Дараагийн нийтлэл</h2>${card(next)}</article>`;
   }

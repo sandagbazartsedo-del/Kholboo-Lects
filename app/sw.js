@@ -1,5 +1,5 @@
 // Интернэттэй үед шинэ хувилбарыг татаж, интернэтгүй үед сүүлд хадгалсныг харуулна.
-const CACHE = "dohio-1";
+const CACHE = "dohio-2";
 const FILES = ["./", "style.css", "content.js", "terms.js", "art.js", "app.js", "manifest.webmanifest", "icon-192.png",
   ...["onest-cyrillic-wght", "onest-cyrillic-ext-wght", "onest-latin-wght", "fira-sans-extra-condensed-cyrillic-800", "fira-sans-extra-condensed-cyrillic-ext-800", "fira-sans-extra-condensed-latin-800"].map(f => `fonts/${f}-normal.woff2`)];
 addEventListener("install", e => { skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
