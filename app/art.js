@@ -76,6 +76,5 @@ const FLAG = {
   sansar: box(0, 0, 60, 60, 0, K) + poly("M30 6L54 30L30 54L6 30Z", S),
   terms: box(0, 0, 60, 60, 0, S) + box(0, 20, 60, 20, 0, B),
   facts: box(0, 0, 60, 60, 0, B) + poly("M0 0H30V60H60V30H0Z", Y),
-  podcast: box(0, 0, 60, 60, 0, B) + box(0, 0, 18, 60, 0, R) + box(42, 0, 18, 60, 0, R) + dot(30, 30, 8, Y),
   logo: box(0, 0, 60, 60, 0, R) + poly("M0 0H60L0 60Z", Y) + dot(30, 30, 13, K)
 };

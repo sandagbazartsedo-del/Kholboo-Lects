@@ -35,8 +35,8 @@ main{max-width:1120px;margin:auto;padding:18px var(--gap) calc(104px + env(safe-
 main:focus{outline:0}
 
 nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
-nav div{max-width:560px;margin:auto;display:flex}
-nav a{flex:1 1 auto;height:61px;white-space:nowrap;display:grid;justify-items:center;gap:3px;padding:9px 2px 8px;font-size:13px;line-height:1.3;font-weight:600;color:var(--soft)}
+nav div{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav a{display:grid;justify-items:center;gap:3px;padding:9px 2px 8px;font-size:13px;line-height:1.3;font-weight:600;color:var(--soft)}
 nav a[aria-current]{color:var(--act);box-shadow:inset 0 3px var(--act)}
 
 .cats{display:flex;gap:6px;overflow-x:auto;margin:0 calc(var(--gap)*-1) 20px;padding:0 var(--gap);scrollbar-width:none}
@@ -99,16 +99,3 @@ article h1{font-size:25px;line-height:1.3;font-weight:700;margin:20px 0 10px;tex
 }
 @media(min-width:980px){.list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 ul.src{margin-top:0;padding-left:20px}.src li{margin:8px 0;overflow-wrap:anywhere}
-.pod{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px 14px;padding:16px 0;border-bottom:1px solid var(--line)}
-.sleeve{width:96px;height:96px;border-radius:14px;overflow:hidden}.sleeve svg{width:100%;height:100%}
-.pod h3{font-size:18px;line-height:1.35}.pod p{color:var(--soft);font-size:16px;line-height:1.5;margin:4px 0 6px}
-.pod .meta a{text-decoration:underline;text-underline-offset:3px}
-.acts{grid-column:1/-1;display:flex;justify-content:space-between}
-.go{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:12px;background:var(--act);color:var(--on);font-weight:600;min-width:132px}
-#player{position:fixed;inset:auto 0 calc(62px + env(safe-area-inset-bottom,0px));z-index:4;background:var(--black);color:#fff;padding:6px 16px 8px}
-#player>div{max-width:680px;margin:auto}#player .row{display:flex;align-items:center;gap:2px}
-#p-name,#p-time{flex:1}#p-name{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#p-time{font-size:14px;line-height:1.3;font-variant-numeric:tabular-nums}
-#player .btn{font-weight:600;font-size:15px}#p-go{background:var(--yellow);color:#12151c}
-#p-seek{width:100%;height:24px;margin:0;display:block;accent-color:var(--yellow)}
-#player :focus-visible{outline-color:#fff}
-.playing main{padding-bottom:calc(240px + env(safe-area-inset-bottom,0px))}

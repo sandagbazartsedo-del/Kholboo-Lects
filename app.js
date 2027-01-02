@@ -141,7 +141,6 @@
           <a href="#goals">Хичээлийн зорилго</a>
           <a href="#assignments">Бие даалт</a>
           <a href="#grading">Дүгнэх арга</a>
-          <a href="#podcast">Подкаст</a>
         </div>
       </header>
       <section class="section start" aria-label="Таны ахиц">
@@ -460,27 +459,6 @@
       <nav class="pager"><a class="btn" href="#assignments">← Бие даалт</a><span></span></nav>`;
   }
 
-  // ---- Подкаст (жагсаалт нь podcasts.js-д, «Дохио» апптай нэг) ----
-  function renderPodcast() {
-    app.innerHTML = `${infoHead("Подкаст")}
-      ${PODCASTS.length ? PODCASTS.map(p => {
-        const lec = LECTURES.find(l => l.number === p.lec);
-        return `
-      <article class="section pod">
-        <h3>${esc(p.title)}</h3>
-        ${p.about ? `<p>${esc(p.about)}</p>` : ""}
-        ${p.audio ? `<audio controls preload="metadata" src="${esc(new URL(p.audio, PODCAST_BASE).href)}" aria-label="${esc(p.title)}"></audio>
-        <p class="pod-err" hidden>Бичлэгийг нээж чадсангүй. Интернэтээ шалгаад хуудсаа дахин ачаална уу.</p>` : `<a class="btn primary" href="${esc(p.url)}" target="_blank" rel="noopener">Нээж сонсох</a>`}
-        ${lec || p.date ? `<p class="pod-meta">${lec ? `<a href="#lecture-${lec.number}">Лекц ${lec.number} · ${esc(lec.title)}</a>` : ""}${p.date ? `<span>${esc(p.date)}</span>` : ""}</p>` : ""}
-      </article>`;
-      }).join("") : `<section class="section"><p>Анхны дугаар удахгүй нэмэгдэнэ.</p></section>`}`;
-    const all = [...app.querySelectorAll(".pod audio")];
-    all.forEach(a => {
-      a.addEventListener("play", () => all.forEach(x => { if (x !== a) x.pause(); }));
-      a.addEventListener("error", () => { a.nextElementSibling.hidden = false; });
-    });
-  }
-
   function route() {
     if (!/^#lecture-\d+$/.test(location.hash)) { stopReading(); reading = null; }
     if (location.hash === "#lectures") {
@@ -495,7 +473,6 @@
     }
     if (location.hash === "#goals") { renderGoals(); window.scrollTo(0, 0); return; }
     if (location.hash === "#assignments") { renderAssignments(); window.scrollTo(0, 0); return; }
-    if (location.hash === "#podcast") { renderPodcast(); window.scrollTo(0, 0); return; }
     if (location.hash === "#grading") { renderGrading(); window.scrollTo(0, 0); return; }
     const m = location.hash.match(/^#lecture-(\d+)$/);
     m ? renderLecture(Number(m[1])) : renderHome();
